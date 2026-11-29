@@ -1,0 +1,121 @@
+---
+# Gym and body-weight tracker. One pod, two containers as upstream ships it
+# for Kubernetes: nginx (web) serves the app and proxies /api to the API over
+# localhost, so passkeys see a single origin.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opengym
+  namespace: opengym
+  labels:
+    app.kubernetes.io/name: opengym
+spec:
+  replicas: 1
+  # The API keeps db.json in memory and rewrites it on every change: two API
+  # processes must never share /data.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opengym
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opengym
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 1000
+      containers:
+        - name: api
+          image: ghcr.io/duartesantos8/opengym-api:1.4.5
+          imagePullPolicy: IfNotPresent
+          # The image runs as root; node (1000) is enough for /data and the
+          # admin socket that `node recover.js` talks to.
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: DATA_DIR
+              value: /data
+            - name: RP_ID
+              value: gym.${EXTERNAL_DOMAIN}
+            - name: ORIGIN
+              value: https://gym.${EXTERNAL_DOMAIN}
+            # Only nginx in this pod talks to the API; it overwrites
+            # X-Forwarded-For with its peer (traefik).
+            - name: TRUST_PROXY
+              value: "1"
+            # The first profile becomes admin and owner. Invite codes are
+            # minted in the admin dashboard, so INVITE_ONLY can only be
+            # switched on once that profile exists.
+            - name: FIRST_USER_ADMIN
+              value: "1"
+            - name: ALLOW_GUEST
+              value: "0"
+          ports:
+            - name: api
+              containerPort: 3000
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: api
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: api
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - mountPath: /data
+              name: data
+        - name: web
+          image: ghcr.io/duartesantos8/opengym-web:1.4.5
+          imagePullPolicy: IfNotPresent
+          # The image's own user: it owns conf.d, where nginx renders the
+          # /api proxy from its template at start-up.
+          securityContext:
+            runAsUser: 101
+            runAsGroup: 101
+          env:
+            - name: NGINX_PORT
+              value: "8080"
+            - name: BACKEND
+              value: 127.0.0.1
+            - name: PORT
+              value: "3000"
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data

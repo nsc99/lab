@@ -1,0 +1,34 @@
+---
+# LAN/tailnet only. The hostname is the passkeys' relying party (RP_ID):
+# changing it locks every registered passkey out.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: opengym
+  namespace: opengym
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: "openGym"
+    gethomepage.dev/group: "Services"
+    gethomepage.dev/icon: "mdi-dumbbell"
+    gethomepage.dev/description: "Workouts"
+    gethomepage.dev/weight: "55"
+    gethomepage.dev/pod-selector: "app.kubernetes.io/name=opengym"
+spec:
+  ingressClassName: traefik
+  tls:
+    - secretName: opengym-tls
+      hosts:
+        - gym.${EXTERNAL_DOMAIN}
+  rules:
+    - host: gym.${EXTERNAL_DOMAIN}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: opengym
+                port:
+                  name: http

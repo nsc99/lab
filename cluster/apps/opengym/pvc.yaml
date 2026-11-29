@@ -1,0 +1,16 @@
+---
+# db.json, per-user state-<uid>.json, the session-signing secret, VAPID keys,
+# audit.log and uploads/ (custom exercise media). Plain JSON files written by
+# one process, so NFS is fine and the ZFS snapshots cover them.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+  namespace: opengym
+spec:
+  storageClassName: nfs-tank
+  resources:
+    requests:
+      storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
