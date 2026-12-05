@@ -175,6 +175,7 @@ cmd_up() {
       limactl start --tty=false "$VM"
       ;;
   esac
+  boot_like_prod
 
   (umask 077 && sed 's/: default$/: lab-local/' \
     "$(limactl list --format '{{.Dir}}' "$VM")/copied-from-guest/kubeconfig.yaml" >"$KUBECONFIG")
@@ -184,6 +185,24 @@ cmd_up() {
 
   bootstrap
   cmd_sync "$@"
+}
+
+# Boots the VM with prod's LSMs (NixOS: no AppArmor). Under Ubuntu's AppArmor,
+# containerd's default profile denies signals between the processes of a
+# container (`apparmor="DENIED" operation="signal"` in dmesg): PostgreSQL's
+# latch wakeups never arrive and every connection hangs.
+boot_like_prod() {
+  local lsm
+  lsm=$(nix eval --raw "$ROOT/nix#nixosConfigurations.nix-letsnote1.config.boot.kernelParams" \
+    --apply 'ps: toString (builtins.filter (p: builtins.match "lsm=.*" p != null) ps)')
+  limactl shell "$VM" grep -qw -- "$lsm" /proc/cmdline && return
+  log "rebooting VM $VM with $lsm, as prod"
+  echo "GRUB_CMDLINE_LINUX_DEFAULT=\"\$GRUB_CMDLINE_LINUX_DEFAULT $lsm\"" |
+    limactl shell "$VM" sudo tee /etc/default/grub.d/90-lab-lsm.cfg >/dev/null
+  limactl shell "$VM" sudo update-grub
+  limactl stop "$VM"
+  limactl start --tty=false "$VM"
+  limactl shell "$VM" grep -qw -- "$lsm" /proc/cmdline || die "VM $VM did not boot with $lsm"
 }
 
 # Replaces the lab-local context in $KUBECM_CONFIG (certs change on recreate).
