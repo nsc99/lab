@@ -99,3 +99,8 @@ spec:
         login: true
         passwordSecret:
           name: postgres-paperless
+      - name: assistant
+        ensure: present
+        login: true
+        passwordSecret:
+          name: postgres-assistant

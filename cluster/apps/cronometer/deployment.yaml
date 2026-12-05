@@ -1,0 +1,92 @@
+---
+# Cronometer food log as MCP (nsc99/cronometer-api-mcp, stdio behind
+# supergateway). Only the tools nanobot needs are registered; delete/bulk
+# tools are not reachable at all.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cronometer-mcp
+  namespace: cronometer
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cronometer-mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: cronometer-mcp
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        # The base image (supergateway:uvx) runs as root; 1000 is its node user.
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: cronometer-mcp
+          image: ghcr.io/nsc99/cronometer-mcp:latest@sha256:9953dfd87bcfddd3ae0e9cb03814dbf57711e0f62f0f44b6b8bf01590443e86e
+          envFrom:
+            - secretRef:
+                name: cronometer
+          env:
+            # Session cache (login token), rebuilt after a restart.
+            - name: XDG_CACHE_HOME
+              value: /cache
+            - name: CRONOMETER_MCP_TOOLS
+              value: search_foods,get_food_details,get_recent_foods,get_frequent_foods,import_recipe,add_recipe,update_recipe,add_custom_food,add_food_entry,update_food_entry,remove_food_entry,get_food_log,get_daily_nutrition,get_macro_targets
+          ports:
+            - name: http
+              containerPort: 8080
+          # /healthz is supergateway's; a bad CRONOMETER_MCP_TOOLS only fails
+          # the per-session stdio child. check-tools.mjs opens a session and
+          # compares tools/list with the list, once per container start.
+          startupProbe:
+            exec:
+              command: [node, /probe/check-tools.mjs]
+            periodSeconds: 10
+            timeoutSeconds: 30
+            failureThreshold: 12
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 60
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          volumeMounts:
+            - name: cache
+              mountPath: /cache
+            - name: tmp
+              mountPath: /tmp
+            - name: probe
+              mountPath: /probe
+              readOnly: true
+      volumes:
+        - name: cache
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: probe
+          configMap:
+            name: cronometer-mcp-probe

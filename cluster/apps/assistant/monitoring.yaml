@@ -1,0 +1,64 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: assistant
+  namespace: assistant
+  labels:
+    release: observability
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: assistant
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: assistant
+  namespace: assistant
+  labels:
+    release: observability
+  annotations:
+    # $labels/$value in the templates below must reach Prometheus verbatim.
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  groups:
+    - name: assistant
+      rules:
+        - alert: AssistantNotReady
+          expr: |
+            kube_deployment_status_replicas_available{namespace=~"assistant|cronometer"}
+              < kube_deployment_spec_replicas{namespace=~"assistant|cronometer"}
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.deployment }} has had fewer ready pods than wanted for 10 minutes"
+        - alert: AssistantSchedulesOverdue
+          expr: assistant_schedules_overdue > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $value }} assistant schedule(s) are more than 5 minutes overdue"
+        - alert: AssistantTelegramStale
+          expr: time() - assistant_telegram_last_success_timestamp_seconds > 300
+          labels:
+            severity: warning
+          annotations:
+            summary: "assistant-tools has not reached Telegram for {{ $value | humanizeDuration }}"
+        - alert: AssistantRunsFailed
+          expr: increase(assistant_runs_failed_total[15m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "Assistant runs failed in the last 15 minutes"
+        - alert: AssistantRoutineStepsFailed
+          expr: increase(assistant_routine_step_failures_total[15m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "Assistant routine steps failed in the last 15 minutes"

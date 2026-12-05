@@ -1,0 +1,50 @@
+{
+  "agents": {
+    "defaults": {
+      "provider": "anthropic",
+      "model": "anthropic/claude-haiku-5-5",
+      "reasoningEffort": "low",
+      "timezone": "Europe/Berlin"
+    }
+  },
+  "providers": {
+    "anthropic": {
+      "apiKey": "${ANTHROPIC_API_KEY}"
+    }
+  },
+  "gateway": {
+    "host": "127.0.0.1",
+    "port": 18790
+  },
+  "channels": {
+    "websocket": { "enabled": false },
+    "telegram": {
+      "enabled": true,
+      "token": "${TELEGRAM_TOKEN}",
+      "allowFrom": ["${TELEGRAM_USER_ID}"]
+    }
+  },
+  "tools": {
+    "exec": { "enable": false },
+    "web": { "enable": false },
+    "cliApps": { "enable": false },
+    "my": { "enable": false },
+    "restrictToWorkspace": true,
+    "ssrfWhitelist": ["127.0.0.1/32", "10.43.0.0/16"],
+    "mcpServers": {
+      "routines": { "url": "http://127.0.0.1:8080/routines/mcp" },
+      "status": { "url": "http://127.0.0.1:8080/status/mcp" },
+      "home": {
+        "url": "${HA_MCP_URL}",
+        "headers": { "Authorization": "Bearer ${HA_TOKEN}" },
+        "enabledTools": [
+          "intent__HassTurnOn",
+          "intent__HassTurnOff",
+          "light__HassLightSet",
+          "homeassistant__GetLiveContext"
+        ]
+      },
+      "food": { "url": "http://cronometer-mcp.cronometer.svc.cluster.local:8080/mcp" }
+    }
+  }
+}
