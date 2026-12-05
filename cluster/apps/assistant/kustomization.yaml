@@ -14,6 +14,8 @@ configMapGenerator:
   - name: nanobot-config
     files:
       - config.json
+      # Copied to the agent workspace as AGENTS.md (nanobot loads it each turn).
+      - AGENTS.md=workspace-agents.md
     options:
       annotations:
         # nanobot resolves the ${VAR} references itself, from the container env.

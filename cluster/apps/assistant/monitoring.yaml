@@ -46,6 +46,7 @@ spec:
             summary: "{{ $value }} assistant schedule(s) are more than 5 minutes overdue"
         - alert: AssistantTelegramStale
           expr: time() - assistant_telegram_last_success_timestamp_seconds > 300
+          for: 5m
           labels:
             severity: warning
           annotations:

@@ -4,7 +4,8 @@
       "provider": "anthropic",
       "model": "anthropic/claude-haiku-5-5",
       "reasoningEffort": "low",
-      "timezone": "Europe/Berlin"
+      "timezone": "Europe/Berlin",
+      "disabledSkills": ["cron"]
     }
   },
   "providers": {
@@ -14,7 +15,8 @@
   },
   "gateway": {
     "host": "127.0.0.1",
-    "port": 18790
+    "port": 18790,
+    "heartbeat": { "enabled": false }
   },
   "channels": {
     "websocket": { "enabled": false },

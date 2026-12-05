@@ -29,11 +29,17 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
-        # nanobot may rewrite config.json at runtime; the ConfigMap wins on
-        # every start.
+        # nanobot may rewrite config.json and AGENTS.md at runtime; the
+        # ConfigMap wins on every start.
         - name: config
           image: ghcr.io/nsc99/nanobot:latest@sha256:a08648654b392407b4f7f046f3506b92768c8f9d4d4c5652bf8923b1a2a837cf
-          command: [cp, /config/config.json, /home/nanobot/.nanobot/config.json]
+          command:
+            - sh
+            - -c
+            - >-
+              cp /config/config.json /home/nanobot/.nanobot/config.json &&
+              mkdir -p /home/nanobot/.nanobot/workspace &&
+              cp /config/AGENTS.md /home/nanobot/.nanobot/workspace/AGENTS.md
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
