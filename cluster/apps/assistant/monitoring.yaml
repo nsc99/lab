@@ -62,3 +62,9 @@ spec:
             severity: warning
           annotations:
             summary: "Assistant routine steps failed in the last 15 minutes"
+        - alert: AssistantOutboxFailed
+          expr: increase(assistant_outbox_failed_total[15m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "Telegram rejected assistant messages in the last 15 minutes and they were skipped (check TELEGRAM_USER_ID)"
