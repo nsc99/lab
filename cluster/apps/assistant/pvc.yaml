@@ -1,0 +1,16 @@
+---
+# nanobot's home: config.json (copied from the ConfigMap on every start),
+# workspace and memory, pairing state, and its sessions, usage and delivery
+# outbox in SQLite (WAL), so not on NFS.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nanobot-data
+  namespace: assistant
+spec:
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
+  accessModes:
+    - ReadWriteOnce

@@ -1,0 +1,15 @@
+---
+# No ingress: the MCP endpoint has no authentication. Only the assistant
+# namespace reaches it (networkpolicy.yaml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: cronometer-mcp
+  namespace: cronometer
+spec:
+  selector:
+    app.kubernetes.io/name: cronometer-mcp
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

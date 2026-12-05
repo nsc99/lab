@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - secret.yaml
   - anker-secret.yaml
+  - assistant-secret.yaml
   - cluster.yaml
   - databases.yaml
   - backup.yaml
