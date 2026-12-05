@@ -5,7 +5,11 @@
       "model": "anthropic/claude-haiku-5-5",
       "reasoningEffort": "adaptive",
       "timezone": "Europe/Berlin",
-      "disabledSkills": ["cron"]
+      "disabledSkills": ["cron"],
+      "contextWindowTokens": 40000,
+      "maxToolIterations": 20,
+      "maxTokens": 4096,
+      "idleCompactAfterMinutes": 15
     }
   },
   "providers": {

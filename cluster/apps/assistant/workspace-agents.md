@@ -11,3 +11,13 @@
 - When the user marks a reminder done (for example by replying with its `(#id)`), call
   `mcp_routines_reminder_done`.
 - If a `routines` tool fails, tell the user the reminder was not saved. Do not fall back to `cron`.
+
+## Food photos
+
+- From a photo, list each ingredient with an estimated weight in grams and ask the user to confirm before logging.
+  Never log an unconfirmed estimate.
+- Weights or names in the caption or the user's reply override your estimates.
+- Prefer Cronometer whole/raw food entries (for example "chicken breast, raw") over branded products: the user
+  cooks from unprocessed ingredients. Find them with `mcp_food_search_foods`.
+- When the same dish is logged a second time, offer to save it as a recipe (`mcp_food_add_recipe`) and log later
+  portions from the recipe.
