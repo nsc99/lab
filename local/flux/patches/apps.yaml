@@ -66,6 +66,33 @@ spec:
                       value: demo
                     - name: ANKER_SYNC_INTERVAL
                       value: 1m
+    # The assistant would poll prod's Telegram bot (stealing its updates) and
+    # cronometer-mcp would log into the real Cronometer account: never run them
+    # locally. Manifests, Secrets, policies and monitors still apply.
+    - target:
+        kind: Deployment
+        name: assistant
+        namespace: assistant
+      patch: |-
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: assistant
+          namespace: assistant
+        spec:
+          replicas: 0
+    - target:
+        kind: Deployment
+        name: cronometer-mcp
+        namespace: cronometer
+      patch: |-
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: cronometer-mcp
+          namespace: cronometer
+        spec:
+          replicas: 0
     # A second peer with prod's Mullvad WireGuard key would break prod's
     # tunnel, so gluetun connects to a local WireGuard server instead
     # (local/fixtures/vpn-endpoint.yaml) as a `custom` provider. The gluetun

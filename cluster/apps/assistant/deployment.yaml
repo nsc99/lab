@@ -1,0 +1,201 @@
+---
+# Telegram assistant: nanobot (model loop, Telegram long polling) plus
+# assistant-tools (reminders/routines/status MCP on 127.0.0.1:8080, scheduler,
+# metrics on 9090). Both poll/send with the same bot, so exactly one pod.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: assistant
+  namespace: assistant
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: assistant
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: assistant
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        # nanobot's image user; the entrypoint skips its root/setpriv path.
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # nanobot may rewrite config.json and AGENTS.md at runtime; the
+        # ConfigMap wins on every start.
+        - name: config
+          image: ghcr.io/nsc99/nanobot:latest@sha256:a08648654b392407b4f7f046f3506b92768c8f9d4d4c5652bf8923b1a2a837cf
+          command:
+            - sh
+            - -c
+            - >-
+              cp /config/config.json /home/nanobot/.nanobot/config.json &&
+              mkdir -p /home/nanobot/.nanobot/workspace &&
+              cp /config/AGENTS.md /home/nanobot/.nanobot/workspace/AGENTS.md
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: data
+              mountPath: /home/nanobot/.nanobot
+      containers:
+        - name: nanobot
+          image: ghcr.io/nsc99/nanobot:latest@sha256:a08648654b392407b4f7f046f3506b92768c8f9d4d4c5652bf8923b1a2a837cf
+          args: [gateway]
+          env:
+            # Referenced as ${VAR} in config.json.
+            - name: HA_MCP_URL
+              value: https://home.${EXTERNAL_DOMAIN}/api/mcp/assist
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: assistant
+                  key: ANTHROPIC_API_KEY
+            - name: TELEGRAM_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: assistant
+                  key: TELEGRAM_TOKEN
+            - name: TELEGRAM_USER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: assistant
+                  key: TELEGRAM_USER_ID
+            - name: HA_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: assistant
+                  key: HA_TOKEN
+          # The gateway's health endpoint listens on 127.0.0.1 only. It stays
+          # ready when Telegram rejects the token; that shows up as
+          # AssistantTelegramStale (assistant-tools) instead.
+          startupProbe:
+            exec:
+              command: [curl, -fsS, -o, /dev/null, http://127.0.0.1:18790/health]
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            exec:
+              command: [curl, -fsS, -o, /dev/null, http://127.0.0.1:18790/health]
+            periodSeconds: 30
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: [curl, -fsS, -o, /dev/null, http://127.0.0.1:18790/health]
+            periodSeconds: 60
+            timeoutSeconds: 5
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            # HOME gets caches (pip, ...); only .nanobot needs to persist.
+            - name: home
+              mountPath: /home/nanobot
+            - name: data
+              mountPath: /home/nanobot/.nanobot
+            - name: tmp
+              mountPath: /tmp
+        - name: assistant-tools
+          image: ghcr.io/nsc99/assistant-tools:latest@sha256:1df51f41f9e91a5f7670e9c35e65fb161d9881a8c89c54e45fa468791bcc82dd
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: assistant
+                  key: DB_PASSWORD
+            - name: DATABASE_URL
+              value: postgres://assistant:$(DB_PASSWORD)@postgres-rw.postgres.svc.cluster.local:5432/assistant?sslmode=require
+            - name: TELEGRAM_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: assistant
+                  key: TELEGRAM_TOKEN
+            - name: TELEGRAM_USER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: assistant
+                  key: TELEGRAM_USER_ID
+            - name: HA_MCP_URL
+              value: https://home.${EXTERNAL_DOMAIN}/api/mcp/assist
+            - name: HA_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: assistant
+                  key: HA_TOKEN
+            - name: GITHUB_REPO
+              value: nsc99/lab
+            - name: GITHUB_OWNER_LOGIN
+              value: nsc99
+            - name: ANKI_ACTIVITY_URL
+              value: https://lab.${EXTERNAL_DOMAIN}/anki/activity?days=7
+            - name: TZ_DEFAULT
+              value: Europe/Berlin
+            # Only nanobot (same pod) talks MCP.
+            - name: MCP_LISTEN
+              value: 127.0.0.1:8080
+            - name: METRICS_LISTEN
+              value: :9090
+          ports:
+            - name: metrics
+              containerPort: 9090
+          # /healthz answers 503 while Postgres is unreachable: readiness
+          # only, so a CNPG failover does not restart the pod.
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+            periodSeconds: 30
+          livenessProbe:
+            httpGet:
+              path: /metrics
+              port: metrics
+            periodSeconds: 60
+          securityContext:
+            # The image's user (pod default 1000 is nanobot's).
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: config
+          configMap:
+            name: nanobot-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: nanobot-data
+        - name: home
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi

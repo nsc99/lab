@@ -128,3 +128,16 @@ spec:
   owner: paperless
   ensure: present
   databaseReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: assistant
+  namespace: postgres
+spec:
+  cluster:
+    name: postgres
+  name: assistant
+  owner: assistant
+  ensure: present
+  databaseReclaimPolicy: retain
