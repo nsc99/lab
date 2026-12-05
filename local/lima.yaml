@@ -9,7 +9,8 @@ base: template:_images/ubuntu-lts
 
 vmType: vz
 cpus: 4
-memory: 8GiB
+# At 8GiB the full stack thrashes the page cache until k3s loses its leases.
+memory: 12GiB
 disk: 60GiB
 
 mounts: []

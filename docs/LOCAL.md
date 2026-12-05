@@ -12,6 +12,10 @@ then merged.
 uses. Only Nix and the operator age key in `~/.config/sops/age/keys.txt`
 (decrypts the same secrets prod uses) are needed on the host.
 
+The VM takes 4 CPUs and 12 GiB (`local/lima.yaml`). The stack thrashes at
+8 GiB. On a 16 GB Mac this leaves little room for heavy desktop apps, and macOS
+starts swapping.
+
 For amd64-only images (e.g. `mokuro-bunko`), install Rosetta *before* the VM is
 created: `softwareupdate --install-rosetta --agree-to-license`.
 
@@ -82,6 +86,13 @@ local/cluster.sh release   # done with the cluster: let the next worktree in
 | `cluster-settings` | generated in `flux.nix` | same, but `NFS_HOST` = VM, `EXTERNAL_DOMAIN` = `lab.test` |
 | NFS | `nix-optiplex1:/tank` | NFS server in the VM, same exports (`media`, `k8s`, `documents`) and NFS versions |
 | Secrets | `sops-age` from `nix/secrets/sops-age.enc` | same secret |
+| LSMs | NixOS default `lsm=landlock,yama,bpf` (no AppArmor) | same `lsm=` (read from the flake), grub drop-in `/etc/default/grub.d/90-lab-lsm.cfg` set by `up` |
+
+Ubuntu's AppArmor would make containerd confine every container with a profile
+that drops signals between a container's processes, so PostgreSQL hangs. `up`
+compares the VM's `lsm=` with prod's and reboots the VM once when they differ
+(also an existing VM). `sync` alone does not apply it: after pulling this
+change, run `up` once on a running VM.
 
 ## What is different on purpose
 
