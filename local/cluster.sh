@@ -193,17 +193,22 @@ cmd_up() {
 # latch wakeups never arrive and every connection hangs.
 boot_like_prod() {
   local lsm
+  # Exactly one lsm= in prod, or the eval fails (and with it `up`).
   lsm=$(nix eval --raw "$ROOT/nix#nixosConfigurations.nix-letsnote1.config.boot.kernelParams" \
-    --apply 'ps: toString (builtins.filter (p: builtins.match "lsm=.*" p != null) ps)')
-  limactl shell "$VM" grep -qw -- "$lsm" /proc/cmdline && return
+    --apply 'ps: let m = builtins.filter (p: builtins.match "lsm=.*" p != null) ps;
+      in assert builtins.length m == 1; builtins.head m')
+  [[ $(vm_lsm) == "$lsm" ]] && return
   log "rebooting VM $VM with $lsm, as prod"
   echo "GRUB_CMDLINE_LINUX_DEFAULT=\"\$GRUB_CMDLINE_LINUX_DEFAULT $lsm\"" |
     limactl shell "$VM" sudo tee /etc/default/grub.d/90-lab-lsm.cfg >/dev/null
   limactl shell "$VM" sudo update-grub
   limactl stop "$VM"
   limactl start --tty=false "$VM"
-  limactl shell "$VM" grep -qw -- "$lsm" /proc/cmdline || die "VM $VM did not boot with $lsm"
+  [[ $(vm_lsm) == "$lsm" ]] || die "VM $VM did not boot with $lsm"
 }
+
+# The lsm= token of the VM's kernel cmdline; the kernel uses the last one.
+vm_lsm() { limactl shell "$VM" sh -c 'tr " " "\n" </proc/cmdline' | grep '^lsm=' | tail -n 1 || true; }
 
 # Replaces the lab-local context in $KUBECM_CONFIG (certs change on recreate).
 register_context() {
