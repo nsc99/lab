@@ -17,6 +17,10 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: assistant-overview
+      annotations:
+        # DB_PASSWORD is read only at start; bump on every password change so
+        # the pod restarts with the new value.
+        lab/db-password-rotated: "2026-12-06"
     spec:
       automountServiceAccountToken: false
       # nanobot's uid: its databases and the sessions directory are 0600/0700.
