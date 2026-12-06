@@ -29,7 +29,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: api
-          image: ghcr.io/duartesantos8/opengym-api:1.4.5
+          image: ghcr.io/duartesantos8/opengym-api:1.4.6
           imagePullPolicy: IfNotPresent
           # The image runs as root; node (1000) is enough for /data and the
           # admin socket that `node recover.js` talks to.
