@@ -118,7 +118,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: assistant-tools
-          image: ghcr.io/nsc99/assistant-tools:latest@sha256:e7e3be5b23e533f6e2abcc6477b0d8831a0fe1256224003860b39f5e88e21a47
+          image: ghcr.io/nsc99/assistant-tools:latest@sha256:2f53d3e0745bc4fd8cb1ce6fdbcef3972c807a1ea3782690a40e70bba5877f47
           env:
             - name: DB_PASSWORD
               valueFrom:
