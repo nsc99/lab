@@ -79,6 +79,23 @@
       "automerge": true
     },
     {
+      "description": "Own images (nsc99/pa, nsc99/anker): deploy each new build right away",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/nsc99/**"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "schedule": [
+        "at any time"
+      ],
+      "minimumReleaseAge": null,
+      "automerge": true
+    },
+    {
       "matchUpdateTypes": [
         "major"
       ],
