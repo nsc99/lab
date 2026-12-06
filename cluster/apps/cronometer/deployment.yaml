@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: cronometer-mcp
-          image: ghcr.io/nsc99/cronometer-mcp:latest@sha256:9953dfd87bcfddd3ae0e9cb03814dbf57711e0f62f0f44b6b8bf01590443e86e
+          image: ghcr.io/nsc99/cronometer-mcp:latest@sha256:e2806f7cb663146ca57cea64c4a5617450c9f10bcfe8c8fc41142021bc32ab1f
           envFrom:
             - secretRef:
                 name: cronometer
