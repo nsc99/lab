@@ -1,0 +1,28 @@
+---
+# LAN/tailnet only, no login (like Homepage): websecure, never the public
+# entrypoint. /embed may be framed by Homepage (CSP frame-ancestors).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: assistant-overview
+  namespace: assistant
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik
+  tls:
+    - secretName: assistant-overview-tls
+      hosts:
+        - assistant.${EXTERNAL_DOMAIN}
+  rules:
+    - host: assistant.${EXTERNAL_DOMAIN}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: assistant-overview
+                port:
+                  name: http

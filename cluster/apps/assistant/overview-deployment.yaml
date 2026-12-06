@@ -1,0 +1,89 @@
+---
+# Read-only web overview of the assistant (pa's assistant-overview): reads
+# Postgres as assistant_overview (column grants only) and nanobot's SQLite
+# stores through a read-only mount of nanobot-data. The local-path PV pins it
+# to nanobot's node. No Telegram, Anthropic or Home Assistant credentials.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: assistant-overview
+  namespace: assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: assistant-overview
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: assistant-overview
+    spec:
+      automountServiceAccountToken: false
+      # nanobot's uid: its databases and the sessions directory are 0600/0700.
+      # No fsGroup, so nothing on the volume changes ownership.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: overview
+          image: ghcr.io/nsc99/assistant-overview:latest@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: assistant-overview
+                  key: DB_PASSWORD
+            - name: DATABASE_URL
+              value: postgres://assistant_overview:$(DB_PASSWORD)@postgres-rw.postgres.svc.cluster.local:5432/assistant?sslmode=require
+            - name: MODEL_PRICES
+              valueFrom:
+                configMapKeyRef:
+                  name: assistant-overview-prices
+                  key: MODEL_PRICES
+            - name: EMBED_FRAME_ANCESTOR
+              value: https://lab.${EXTERNAL_DOMAIN}
+            - name: NANOBOT_DATA_DIR
+              value: /nanobot
+            - name: TZ_DEFAULT
+              value: Europe/Berlin
+            - name: LISTEN
+              value: :8080
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 60
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            # Read-only: SQLite reads the WAL through the -wal/-shm files that
+            # nanobot keeps while it runs; while nanobot is stopped the page
+            # says so instead of creating them.
+            - name: nanobot-data
+              mountPath: /nanobot
+              readOnly: true
+      volumes:
+        - name: nanobot-data
+          persistentVolumeClaim:
+            claimName: nanobot-data
+            readOnly: true
