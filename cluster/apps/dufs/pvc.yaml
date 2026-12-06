@@ -1,0 +1,15 @@
+---
+# Books and note exports. Plain files, so NFS is fine and the ZFS
+# snapshots cover them.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+  namespace: dufs
+spec:
+  storageClassName: nfs-tank
+  resources:
+    requests:
+      storage: 20Gi
+  accessModes:
+    - ReadWriteOnce

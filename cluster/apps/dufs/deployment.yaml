@@ -1,0 +1,90 @@
+---
+# WebDAV file server for e-reader books and notes.
+# Read-write accounts "reader" and "pc"; LAN/tailnet only.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dufs
+  namespace: dufs
+  labels:
+    app.kubernetes.io/name: dufs
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: dufs
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: dufs
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: dufs
+          image: docker.io/sigoden/dufs:v0.47.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 256Mi
+          env:
+            - name: READER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dufs
+                  key: reader_password
+            - name: PC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dufs
+                  key: pc_password
+            - name: DUFS_SERVE_PATH
+              value: /data
+            - name: DUFS_PORT
+              value: "5000"
+            # One rule per user, separated by "|". A new user needs a
+            # <name>_password key in secret.yaml and an env var above.
+            - name: DUFS_AUTH
+              value: reader:$(READER_PASSWORD)@/:rw|pc:$(PC_PASSWORD)@/:rw
+            - name: DUFS_ALLOW_UPLOAD
+              value: "true"
+            - name: DUFS_ALLOW_DELETE
+              value: "true"
+            - name: DUFS_ALLOW_SEARCH
+              value: "true"
+          ports:
+            - name: http
+              containerPort: 5000
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /__dufs__/health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /__dufs__/health
+              port: http
+            periodSeconds: 30
+          volumeMounts:
+            - mountPath: /data
+              name: data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data
