@@ -81,7 +81,7 @@ spec:
             - mountPath: /data
               name: data
         - name: web
-          image: ghcr.io/duartesantos8/opengym-web:1.4.5
+          image: ghcr.io/duartesantos8/opengym-web:1.4.6
           imagePullPolicy: IfNotPresent
           # The image's own user: it owns conf.d, where nginx renders the
           # /api proxy from its template at start-up.
