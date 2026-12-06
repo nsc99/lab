@@ -32,7 +32,7 @@ spec:
         # nanobot may rewrite config.json and AGENTS.md at runtime; the
         # ConfigMap wins on every start.
         - name: config
-          image: ghcr.io/nsc99/nanobot:latest@sha256:a08648654b392407b4f7f046f3506b92768c8f9d4d4c5652bf8923b1a2a837cf
+          image: ghcr.io/nsc99/nanobot:latest@sha256:2765bf5ebf816e706945fedac0ceea416cf2e9eb29b9e8b5c0ff0d41fa496d9a
           command:
             - sh
             - -c
@@ -53,7 +53,7 @@ spec:
               mountPath: /home/nanobot/.nanobot
       containers:
         - name: nanobot
-          image: ghcr.io/nsc99/nanobot:latest@sha256:a08648654b392407b4f7f046f3506b92768c8f9d4d4c5652bf8923b1a2a837cf
+          image: ghcr.io/nsc99/nanobot:latest@sha256:2765bf5ebf816e706945fedac0ceea416cf2e9eb29b9e8b5c0ff0d41fa496d9a
           args: [gateway]
           env:
             # Referenced as ${VAR} in config.json.
