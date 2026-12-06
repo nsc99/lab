@@ -1,0 +1,21 @@
+---
+# List prices (USD per million tokens) for assistant-overview's cost estimate,
+# keyed by the model as nanobot records it in llm_calls. Claude Haiku 5.5 from
+# https://platform.claude.com/docs/en/about-claude/pricing (checked
+# 2026-12-06): prompts up to 100,000 input tokens (cache reads and writes
+# included) $0.10 input, $0.125 5-minute cache write (nanobot's cache_control
+# has no ttl), $0.01 cache read, $0.50 output; above that $0.50 / $0.625 /
+# $0.05 / $2.50. Update when the model or Anthropic's prices change.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: assistant-overview-prices
+  namespace: assistant
+data:
+  MODEL_PRICES: |
+    {
+      "anthropic/claude-haiku-5-5": [
+        {"up_to_input_tokens": 100000, "input": 0.10, "cache_write": 0.125, "cache_read": 0.01, "output": 0.50},
+        {"input": 0.50, "cache_write": 0.625, "cache_read": 0.05, "output": 2.50}
+      ]
+    }

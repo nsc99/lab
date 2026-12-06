@@ -9,6 +9,12 @@ resources:
   - deployment.yaml
   - networkpolicy.yaml
   - monitoring.yaml
+  - overview-secret.yaml
+  - overview-prices.yaml
+  - overview-deployment.yaml
+  - overview-service.yaml
+  - overview-ingress.yaml
+  - overview-networkpolicy.yaml
 configMapGenerator:
   # The name hash rolls the Deployment when the configuration changes.
   - name: nanobot-config

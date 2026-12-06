@@ -10,7 +10,9 @@ metadata:
   name: assistant
   namespace: assistant
 spec:
-  podSelector: {}
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: assistant
   policyTypes: [Ingress, Egress]
   ingress:
     - from:

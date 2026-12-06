@@ -6,6 +6,7 @@ resources:
   - secret.yaml
   - anker-secret.yaml
   - assistant-secret.yaml
+  - assistant-overview-secret.yaml
   - cluster.yaml
   - databases.yaml
   - backup.yaml
