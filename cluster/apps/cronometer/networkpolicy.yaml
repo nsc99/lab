@@ -1,6 +1,6 @@
 ---
 # Unauthenticated MCP with write access to the Cronometer account: only the
-# assistant namespace may call it, and it only talks to DNS and the internet
+# assistant bot pod may call it, and it only talks to DNS and the internet
 # (Cronometer's API). Kubelet probes come from the node and are not affected.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -15,6 +15,9 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: assistant
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: assistant
       ports:
         - protocol: TCP
           port: 8080
