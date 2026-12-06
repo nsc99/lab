@@ -1,6 +1,6 @@
 ---
 # WebDAV file server for e-reader books and notes.
-# One read-write account; LAN/tailnet only.
+# Read-write accounts "reader" and "pc"; LAN/tailnet only.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -43,17 +43,24 @@ spec:
             limits:
               memory: 256Mi
           env:
-            - name: DUFS_PASSWORD
+            - name: READER_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: dufs
-                  key: password
+                  key: reader_password
+            - name: PC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dufs
+                  key: pc_password
             - name: DUFS_SERVE_PATH
               value: /data
             - name: DUFS_PORT
               value: "5000"
+            # One rule per user, separated by "|". A new user needs a
+            # <name>_password key in secret.yaml and an env var above.
             - name: DUFS_AUTH
-              value: reader:$(DUFS_PASSWORD)@/:rw
+              value: reader:$(READER_PASSWORD)@/:rw|pc:$(PC_PASSWORD)@/:rw
             - name: DUFS_ALLOW_UPLOAD
               value: "true"
             - name: DUFS_ALLOW_DELETE
