@@ -20,7 +20,7 @@ images:
   - name: wireguard
     newName: lscr.io/linuxserver/wireguard
     # renovate: datasource=docker depName=lscr.io/linuxserver/wireguard versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-r(?<build>\d+)-ls(?<revision>\d+)$
-    newTag: 1.0.20260223-r0-ls125
+    newTag: 1.0.20260223-r0-ls132
 configMapGenerator:
   - name: anki-sync
     namespace: local-fixtures
