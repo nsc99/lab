@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: overview
-          image: ghcr.io/nsc99/assistant-overview:latest@sha256:95ed8caf0c807a02d389bfc8180eac5390c10e387a989c495e192ca39e91fcee
+          image: ghcr.io/nsc99/assistant-overview:latest@sha256:bc81aaf3a268dfc28cdc2b1ef2563a3c907d5128228717f2d6a441bf43654494
           env:
             - name: DB_PASSWORD
               valueFrom:
