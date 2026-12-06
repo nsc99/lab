@@ -1,0 +1,33 @@
+---
+# LAN/tailnet only. WebDAV URL: https://dufs.<domain>/
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dufs
+  namespace: dufs
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: "dufs"
+    gethomepage.dev/group: "Services"
+    gethomepage.dev/icon: "mdi-book-open-page-variant-outline"
+    gethomepage.dev/description: "WebDAV for e-reader"
+    gethomepage.dev/weight: "60"
+    gethomepage.dev/pod-selector: "app.kubernetes.io/name=dufs"
+spec:
+  ingressClassName: traefik
+  tls:
+    - secretName: dufs-tls
+      hosts:
+        - dufs.${EXTERNAL_DOMAIN}
+  rules:
+    - host: dufs.${EXTERNAL_DOMAIN}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: dufs
+                port:
+                  name: http
