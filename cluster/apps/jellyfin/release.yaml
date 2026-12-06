@@ -64,6 +64,10 @@ spec:
         - secretName: jellyfin-tls
           hosts:
             - jellyfin.${EXTERNAL_DOMAIN}
+    # Chart 3.7.0 names the Service port `service` but its ServiceMonitor still
+    # scrapes port `http`; keep the old name so metrics keep working.
+    service:
+      portName: http
     persistence:
       config:
         existingClaim: jellyfin-config
