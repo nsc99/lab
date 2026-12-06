@@ -104,3 +104,10 @@ spec:
         login: true
         passwordSecret:
           name: postgres-assistant
+      # Read-only role of assistant-overview. assistant-tools' migration 0003
+      # grants it SELECT on single columns and fails while the role is
+      # missing, so the role exists before that image runs. No login and no
+      # password until the overview deploys.
+      - name: assistant_overview
+        ensure: present
+        login: false
