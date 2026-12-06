@@ -10,9 +10,6 @@ HOP_HEADERS = {"connection", "keep-alive", "proxy-authenticate", "proxy-authoriz
 ASSETS = Path(__file__).resolve().parent.parent / "cluster/apps/homepage"
 LOCAL_ASSETS = {
     "/api/config/custom.css": ("custom.css", "text/css"),
-    "/anki-study.html": ("anki-study.html", "text/html"),
-    "/anki-study.css": ("anki-study.css", "text/css"),
-    "/anki-study.mjs": ("anki-study.mjs", "application/javascript"),
 }
 
 
@@ -33,9 +30,9 @@ class Proxy(BaseHTTPRequestHandler):
             if self.command != "HEAD":
                 self.wfile.write(data)
             return
-        activity = pathname == "/anki/activity"
-        port = 3081 if activity else 3001
-        path = self.path.removeprefix("/anki") if activity else self.path
+        anker = pathname.startswith("/anki/")
+        port = 3081 if anker else 3001
+        path = self.path.removeprefix("/anki") if anker else self.path
         body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
         headers = {key: value for key, value in self.headers.items()
                    if key.lower() not in HOP_HEADERS}

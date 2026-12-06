@@ -64,12 +64,11 @@ per page load.
 
 ## Anki panel
 
-A full-width iframe (`anki-study.{html,css,mjs}`) shows a year of reviews as a heat map plus today's study
-time from [Anker](https://github.com/nsc99/anker) (`cluster/apps/anker/`). A private Ingress on Homepage's
-host forwards only `/anki/activity` to Anker. The panel renders the last response from `localStorage` first,
-then refreshes every minute while visible; it never shows a false zero when Anker is unreachable. Regression
-tests: `nix shell --inputs-from ./nix nixpkgs#nodejs --command node --test local/anki-study.test.mjs` (also in
-CI).
+A full-width iframe on `/anki/` shows a year of reviews as a heat map plus today's study time. The page and its
+tests live in [Anker](https://github.com/nsc99/anker) (`internal/exporter/web/`); Anker serves it at its root. A
+private Ingress on Homepage's host (`cluster/apps/anker/ingress.yaml`) strips `/anki` and forwards `/anki/` to
+Anker, so the panel and its `activity` requests stay same-origin. Anker's read-only `/stats`, `/healthz` and
+`/readyz` are reachable there too.
 
 ## Offline page and stats cache
 
@@ -105,7 +104,7 @@ See [LOCAL.md](LOCAL.md); the dashboard is at `https://lab.lab.test`.
   local/cluster.sh kubectl -n homepage rollout restart deployment/homepage
   ```
 
-- Browser preview at `http://localhost:3000`, serving CSS and panel assets from the worktree:
+- Browser preview at `http://localhost:3000`, serving `custom.css` from the worktree and `/anki/` from Anker:
   `tmux new-session -d -s lab-homepage-preview -c "$PWD" 'bash local/homepage-preview.sh'`.
 
 Check `/api/services` and widget responses for keys and media names before merging.

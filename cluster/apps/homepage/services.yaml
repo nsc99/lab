@@ -2,7 +2,7 @@
     - Anki:
         widget:
           type: iframe
-          src: /anki-study.html
+          src: /anki/
           classes: h-60
           referrerPolicy: same-origin
           loadingStrategy: eager

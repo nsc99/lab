@@ -6,7 +6,7 @@ spec:
   stripPrefix:
     prefixes: [/anki]
 ---
-# Only the read-only activity API shares Homepage's private origin.
+# Anker's study panel and read-only API share Homepage's private origin.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -23,8 +23,8 @@ spec:
     - host: lab.${EXTERNAL_DOMAIN}
       http:
         paths:
-          - path: /anki/activity
-            pathType: Exact
+          - path: /anki/
+            pathType: Prefix
             backend:
               service:
                 name: anker

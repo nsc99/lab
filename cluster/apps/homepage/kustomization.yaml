@@ -23,9 +23,6 @@ configMapGenerator:
       - services.yaml
       - custom.css
       - custom.js
-      - anki-study.html
-      - anki-study.css
-      - anki-study.mjs
       - offline.html
       - sw.js
       # Flux excludes JPEG filenames from source artifacts. Preserve the JPEG

@@ -145,18 +145,18 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--lab-accent); ou
 }
 #lab-theme-picker select:focus-visible { outline: 2px solid var(--lab-accent); outline-offset: 3px; }
 /* The study panel uses a native iframe widget in its own full-width group. */
-.services-group:has(iframe[src="/anki-study.html"]) { margin-bottom: 10px; }
-.services-list:has(iframe[src="/anki-study.html"]) { grid-template-columns: minmax(0, 1fr) !important; }
-.service-card:has(iframe[src="/anki-study.html"]) > .service-title { display: none; }
-.service-card:has(iframe[src="/anki-study.html"]) > .service-container {
+.services-group:has(iframe[src="/anki/"]) { margin-bottom: 10px; }
+.services-list:has(iframe[src="/anki/"]) { grid-template-columns: minmax(0, 1fr) !important; }
+.service-card:has(iframe[src="/anki/"]) > .service-title { display: none; }
+.service-card:has(iframe[src="/anki/"]) > .service-container {
   pointer-events: auto;
   margin: 0;
   padding: 0;
   border: 0;
 }
-iframe[src="/anki-study.html"] { display: block; height: clamp(210px, 25vw, 250px); color-scheme: dark; }
+iframe[src="/anki/"] { display: block; height: clamp(210px, 25vw, 250px); color-scheme: dark; }
 /* Homepage forces light on the iframe wrapper; select the dashboard theme directly. */
-:root.light iframe[src="/anki-study.html"] { color-scheme: light; }
+:root.light iframe[src="/anki/"] { color-scheme: light; }
 /* Lab health and Assistant share one two-column row above the services. */
 .services-group:has(.service[data-name="Lab health"]) { margin-bottom: 10px; }
 .services-list:has(> .service[data-name="Lab health"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
