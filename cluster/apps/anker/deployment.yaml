@@ -22,8 +22,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: anker
-          # v0.0.1 release manifest, verified from its successful publish job.
-          image: ghcr.io/nsc99/anker:v0.0.1@sha256:79729d1274124abddf8266417db42264a42e644d0e3c85015f7fdefc19b3f871
+          # v0.1.0 release manifest, verified from its successful publish job.
+          image: ghcr.io/nsc99/anker:v0.1.0@sha256:1221f5c28d4f3def5794cb9b1ae5e29aa1d88828eb6d370cd3a9f836e3796979
           envFrom:
             - secretRef:
                 name: anker
