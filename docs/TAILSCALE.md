@@ -35,7 +35,7 @@ These settings live outside Git and were **not inspected**: the tailnet
 policy (including tag ownership, grants/ACLs and auto-approvers), OAuth
 client permissions/tags, device approval/key expiry and DNS settings.
 Read-only checks found no existing Connector, a ready operator and ingress
-ProxyGroup, and AdGuard answering `lab.schweigert.io` with `192.168.178.240`.
+ProxyGroup, and AdGuard answering `lab.<domain>` with `192.168.178.240`.
 The Mac reported Tailscale `Running`; no client settings were changed.
 
 1. Before deployment, open [Access controls](https://login.tailscale.com/admin/acls).
@@ -91,7 +91,7 @@ The Mac reported Tailscale `Running`; no client settings were changed.
    no `autoApprovers` policy change is required.
 
 4. In [DNS](https://login.tailscale.com/admin/dns), add a **custom nameserver**
-   `192.168.178.102`, enable **Restrict to domain**, and enter `schweigert.io`
+   `192.168.178.102`, enable **Restrict to domain**, and enter `<domain>`
    (without `*.` or a URL scheme). This forwards queries for the domain
    and its subdomains to AdGuard over the approved subnet route. Use a
    restricted nameserver, leaving global resolvers and the global override
@@ -156,20 +156,20 @@ the CLI if `tailscale` is not on PATH. Test in this order:
 ```sh
 # Raw LAN access and direct DNS, independently of split DNS:
 nc -vz -w 5 192.168.178.240 443
-dig +time=3 +tries=1 @192.168.178.102 lab.schweigert.io A
-dig +tcp +time=3 +tries=1 @192.168.178.102 lab.schweigert.io A
+dig +time=3 +tries=1 @192.168.178.102 lab.<domain> A
+dig +tcp +time=3 +tries=1 @192.168.178.102 lab.<domain> A
 
 # HTTPS over the subnet route, retaining hostname/SNI and certificate checks:
-curl --connect-timeout 5 --resolve lab.schweigert.io:443:192.168.178.240 \
-  -I https://lab.schweigert.io
+curl --connect-timeout 5 --resolve lab.<domain>:443:192.168.178.240 \
+  -I https://lab.<domain>
 
 # macOS system resolver (dig without @ does not test macOS split DNS):
-dscacheutil -q host -a name lab.schweigert.io
-curl --connect-timeout 5 -I https://lab.schweigert.io
+dscacheutil -q host -a name lab.<domain>
+curl --connect-timeout 5 -I https://lab.<domain>
 ```
 
 DNS must return `192.168.178.240`; HTTPS must present the existing valid
-certificate and Homepage response. Open `https://lab.schweigert.io` and
+certificate and Homepage response. Open `https://lab.<domain>` and
 another internal service on both laptop and phone. Also test a known LAN
 device's actual listening port by IP; ping alone is not sufficient because
 some devices block ICMP. If raw IP works but names fail, check AdGuard
@@ -178,7 +178,7 @@ the public VPS, check for a resolver bypass. If IP access fails, check
 device/route approval, access rules and subnet overlap first.
 
 Finally disconnect Tailscale on the remote client and check an existing
-public service, such as `https://jellyfin.schweigert.io`, still works through
+public service, such as `https://jellyfin.<domain>`, still works through
 the VPS. Internal Homepage should remain unavailable from the public
 internet. Roll back through a revert PR/merge, then remove only the added
 split-DNS entry and policy entries as appropriate; preserve existing
