@@ -6,6 +6,71 @@
           classes: h-60
           referrerPolicy: same-origin
           loadingStrategy: eager
+# Homepage relays each metric's PromQL from the browser unchecked, so any
+# dashboard visitor can run read-only queries against Prometheus.
+- Lab:
+    - Lab health:
+        icon: mdi-heart-pulse
+        href: "{{HOMEPAGE_VAR_GRAFANA_URL}}/alerting/list"
+        description: Alerts, nodes, storage and backups
+        namespace: monitoring
+        app: prometheus
+        widget:
+          type: prometheusmetric
+          url: http://observability-kube-prometh-prometheus.monitoring.svc.cluster.local:9090
+          refreshInterval: 60000
+          metrics:
+            - label: Alerts firing
+              query: count(ALERTS{alertstate="firing", severity=~"warning|critical"}) or vector(0)
+              format:
+                type: number
+            - label: Nodes not ready
+              query: count(kube_node_status_condition{condition="Ready", status="true"} == 0) or vector(0)
+              format:
+                type: number
+            # The datasets share one pool and all report its free space.
+            - label: Tank used
+              query: >-
+                100 * (1 - max(node_filesystem_avail_bytes{fstype="zfs", mountpoint=~"/tank/.+"})
+                / (sum(node_filesystem_size_bytes{fstype="zfs", mountpoint=~"/tank/.+"}
+                - node_filesystem_avail_bytes{fstype="zfs", mountpoint=~"/tank/.+"})
+                + max(node_filesystem_avail_bytes{fstype="zfs", mountpoint=~"/tank/.+"})))
+              format:
+                type: percent
+                options:
+                  maximumFractionDigits: 0
+            - label: Postgres backup
+              query: kube_cronjob_status_last_successful_time{namespace="postgres", cronjob="postgres-backup"}
+              format:
+                type: relativeDate
+                scale: 1000
+    - Assistant:
+        icon: mdi-robot-outline
+        description: Telegram reminders and routines
+        namespace: assistant
+        app: assistant
+        widget:
+          type: prometheusmetric
+          url: http://observability-kube-prometh-prometheus.monitoring.svc.cluster.local:9090
+          refreshInterval: 60000
+          metrics:
+            # 0 until the first Telegram call after a restart; shown as "-".
+            - label: Telegram reached
+              query: max(assistant_telegram_last_success_timestamp_seconds) > 0
+              format:
+                type: relativeDate
+                scale: 1000
+            - label: Overdue
+              query: sum(assistant_schedules_overdue)
+              format:
+                type: number
+            - label: Failures 24h
+              query: >-
+                round(sum(increase(assistant_runs_failed_total[24h])
+                + increase(assistant_routine_step_failures_total[24h])
+                + increase(assistant_outbox_failed_total[24h]))) or vector(0)
+              format:
+                type: number
 - Services:
     - Public access:
         icon: mdi-web-check

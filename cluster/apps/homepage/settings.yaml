@@ -19,6 +19,10 @@ layout:
     header: false
     style: row
     columns: 1
+  Lab:
+    header: false
+    style: row
+    columns: 2
   Services:
     header: false
     style: row

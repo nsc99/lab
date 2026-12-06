@@ -157,12 +157,16 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--lab-accent); ou
 iframe[src="/anki-study.html"] { display: block; height: clamp(210px, 25vw, 250px); color-scheme: dark; }
 /* Homepage forces light on the iframe wrapper; select the dashboard theme directly. */
 :root.light iframe[src="/anki-study.html"] { color-scheme: light; }
+/* Lab health and Assistant share one two-column row above the services. */
+.services-group:has(.service[data-name="Lab health"]) { margin-bottom: 10px; }
+.services-list:has(> .service[data-name="Lab health"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 @media (max-width: 900px) {
   .services-list { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 }
 @media (max-width: 640px) {
   #inner_wrapper > .container { padding: 24px 14px; }
   .services-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .services-list:has(> .service[data-name="Lab health"]) { grid-template-columns: minmax(0, 1fr) !important; }
   .service-card { padding: 14px 10px !important; }
   .service-title { gap: 7px; }
   .service-icon { width: 28px !important; height: 28px; padding: 5px; border-radius: 8px; }
