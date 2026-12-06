@@ -12,9 +12,7 @@
     - Lab health:
         icon: mdi-heart-pulse
         href: "{{HOMEPAGE_VAR_GRAFANA_URL}}/alerting/list"
-        description: Alerts, nodes, storage and backups
-        namespace: monitoring
-        app: prometheus
+        description: Alerts, memory, storage and backups
         widget:
           type: prometheusmetric
           url: http://observability-kube-prometh-prometheus.monitoring.svc.cluster.local:9090
@@ -24,10 +22,12 @@
               query: count(ALERTS{alertstate="firing", severity=~"warning|critical"}) or vector(0)
               format:
                 type: number
-            - label: Nodes not ready
-              query: count(kube_node_status_condition{condition="Ready", status="true"} == 0) or vector(0)
+            - label: Memory used
+              query: 100 * (1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes))
               format:
-                type: number
+                type: percent
+                options:
+                  maximumFractionDigits: 0
             # The datasets share one pool and all report its free space.
             - label: Tank used
               query: >-

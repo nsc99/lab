@@ -45,9 +45,10 @@ at start). Revoke the old key once the tile works.
 Two `prometheusmetric` cards read the in-cluster Prometheus Service (no ingress, no credentials), refreshed
 every minute:
 
-- **Lab health**: firing `warning`/`critical` alerts, nodes not ready, tank pool used (computed from the
-  datasets' shared free space; node_exporter has no zpool capacity), last successful `postgres-backup`. Links
-  to Grafana's alert list; its pod stats are Prometheus's.
+- **Lab health**: firing `warning`/`critical` alerts (a not-ready node fires `KubeNodeNotReady` after 15 min),
+  memory used across all nodes, tank pool used (computed from the datasets' shared free space; node_exporter has
+  no zpool capacity), last successful `postgres-backup`. Links to Grafana's alert list. It has no pod stats:
+  with `showStats` they would show Prometheus's own pod, not the cluster.
 - **Assistant**: last successful Telegram call, overdue schedules, failed runs/routine steps/outbox messages
   in 24 h, plus the assistant pod's stats.
 
