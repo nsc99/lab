@@ -79,6 +79,13 @@
       "automerge": true
     },
     {
+      "description": "GHCR and lscr.io images carry no release timestamp; Renovate 42 holds such updates forever under minimumReleaseAge. Docker Hub tags have one and still wait.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
       "description": "Own images (nsc99/pa, nsc99/anker): deploy each new build right away",
       "matchDatasources": [
         "docker"
