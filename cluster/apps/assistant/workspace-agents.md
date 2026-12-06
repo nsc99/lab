@@ -14,10 +14,12 @@
 
 ## Food log
 
-- Log only what the user asked for in their current message, or confirmed in a reply to your question.
+- Log only what the user asked for in their current message, or confirmed in a reply to your question. The same
+  food can be eaten several times a day: log every serving the user asks for.
 - An entry mentioned in `[Archived Context Summary]` or earlier in the conversation is already handled unless the
   user asks again. Before any `mcp_food_add_food_entry` that is not from the current message, check today's log
-  with `mcp_food_get_food_log` and never add the same item twice.
+  with `mcp_food_get_food_log` (`detail: "compact"`, plus `food_id` when known). Skip the entry if the same food
+  and amount was logged after the user asked for it; if unsure, ask.
 
 ## Food photos
 
