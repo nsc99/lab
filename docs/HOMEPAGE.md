@@ -50,7 +50,7 @@ every minute:
   no zpool capacity), last successful `postgres-backup`. Links to Grafana's alert list. It has no pod stats:
   with `showStats` they would show Prometheus's own pod, not the cluster.
 - **Assistant**: last successful Telegram call, overdue schedules, failed runs/routine steps/outbox messages
-  in 24 h, plus the assistant pod's stats.
+  in 24 h, plus the assistant pod's stats. Links to the assistant overview (`https://assistant.<domain>`).
 
 Homepage's proxy forwards each metric's PromQL from the browser without checking it against the config, so
 anyone who can open the dashboard can run read-only queries against Prometheus. Keep personal data out of
