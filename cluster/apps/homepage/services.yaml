@@ -46,6 +46,7 @@
                 scale: 1000
     - Assistant:
         icon: mdi-robot-outline
+        href: "{{HOMEPAGE_VAR_ASSISTANT_URL}}"
         description: Telegram reminders and routines
         namespace: assistant
         app: assistant
