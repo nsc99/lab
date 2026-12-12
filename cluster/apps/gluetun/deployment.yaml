@@ -65,7 +65,7 @@ spec:
 
       containers:
         - name: "qbittorrent"
-          image: "lscr.io/linuxserver/qbittorrent:5.3.1-libtorrentv1@sha256:b4174e932a61dc25fef8cc30387dd502778102be7cfe4148310f6f912421329c"
+          image: "lscr.io/linuxserver/qbittorrent:5.3.1-libtorrentv1@sha256:bf6afc642b24370eccc5b8453fd4682b3fe044466057d713512ecec1ca345494"
           imagePullPolicy: "Always"
           resources:
             requests:
