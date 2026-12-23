@@ -26,6 +26,7 @@ nix develop                                 # dev shell: nixfmt, nil, nixd + ins
 nix flake check                             # runs pre-commit checks (nixfmt, deadnix, gitleaks)
 nix build .#nixosConfigurations.<host>.config.system.build.toplevel   # evaluate/build a host locally
 ./scripts/rebuild.sh <host>                 # deploy: builds and switches on operator@<host>.lab over SSH
+./scripts/rebuild-all.sh                    # deploy all k3s nodes: nix-optiplex2 first, the rest built on it, bootstrap server last
 ```
 
 Merging to `master` deploys to prod. Verify every change on the local test cluster first; see `docs/LOCAL.md`:
