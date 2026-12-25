@@ -133,4 +133,4 @@ param:
   # jellyfin pins itself to nix-optiplex2 via nodeSelector.
   nodeName: nix-optiplex2
   # renovate: datasource=docker depName=registry
-  registryVersion: 3.1.2
+  registryVersion: 3.1.4
