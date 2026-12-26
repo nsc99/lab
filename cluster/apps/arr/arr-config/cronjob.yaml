@@ -81,7 +81,7 @@ spec:
                   mountPath: /media
           containers:
             - name: configarr
-              image: ghcr.io/raydak-labs/configarr:1.41.1
+              image: ghcr.io/raydak-labs/configarr:1.44.3
               imagePullPolicy: IfNotPresent
               securityContext:
                 runAsUser: 1000
