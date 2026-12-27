@@ -3,43 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b3a5c">
+<meta name="theme-color" content="#00549f">
 <title>rwthillion.de · coming soon</title>
 <meta name="description" content="rwthillion.de is coming soon.">
 <link rel="canonical" href="https://rwthillion.de/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
+  /* Blueprint: drafting grid, title with a dimension line below it. */
   * { box-sizing: border-box; margin: 0; }
-  html { background: #050a14; }
   body {
+    --minor: rgb(142 186 229 / .13); --major: rgb(142 186 229 / .28);
     min-height: 100vh; min-height: 100svh;
-    display: grid; place-items: center;
-    padding: 2rem 1.5rem; overflow: hidden; position: relative;
-    background: linear-gradient(#0b3a5c, #08203a 45%, #050a14);
-    color: #e6f4ff; text-align: center;
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    display: grid; place-items: center; padding: 1.5rem;
+    background:
+      linear-gradient(var(--major) 1px, transparent 1px) center / 100px 100px,
+      linear-gradient(90deg, var(--major) 1px, transparent 1px) center / 100px 100px,
+      linear-gradient(var(--minor) 1px, transparent 1px) center / 20px 20px,
+      linear-gradient(90deg, var(--minor) 1px, transparent 1px) center / 20px 20px,
+      #00549f;
+    color: #fff; text-align: center;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   }
-  main { position: relative; z-index: 1; }
-  h1 { font-size: clamp(1.8rem, 10vw, 6rem); letter-spacing: -.04em; line-height: 1.1; }
-  p { margin-top: 1.25rem; font-size: clamp(1rem, 4vw, 1.4rem); color: #5fd0ff; }
-  i {
-    position: absolute; bottom: -2rem; width: .6rem; height: .6rem;
-    border: 2px solid #5fd0ff; opacity: 0; animation: rise 12s linear infinite;
+  h1 { font-size: clamp(2rem, 12vw, 7rem); letter-spacing: -.03em; line-height: 1.1; }
+  p {
+    display: flex; align-items: center; gap: .9em;
+    margin-top: .6rem; padding: 1rem 0;
+    border: solid #8ebae5; border-width: 0 1px;
+    color: #cfe3f6; font-size: clamp(1rem, 3.5vw, 1.5rem); white-space: nowrap;
   }
-  i:nth-of-type(1) { left: 12%; }
-  i:nth-of-type(2) { left: 31%; animation-delay: -7s; animation-duration: 15s; }
-  i:nth-of-type(3) { left: 58%; animation-delay: -3s; width: .9rem; height: .9rem; }
-  i:nth-of-type(4) { left: 76%; animation-delay: -9s; animation-duration: 17s; }
-  i:nth-of-type(5) { left: 90%; animation-delay: -5s; width: .4rem; height: .4rem; }
-  @keyframes rise {
-    10%, 70% { opacity: .45; }
-    to { transform: translateY(-105vh); opacity: 0; }
+  p::before, p::after {
+    content: ""; flex: 1; height: 9px;
+    background:
+      linear-gradient(#8ebae5, #8ebae5) center / 100% 1px no-repeat,
+      linear-gradient(#8ebae5, #8ebae5) var(--end) / 14px 9px no-repeat;
   }
-  @media (prefers-reduced-motion: reduce) { i { display: none; } }
+  p::before { --end: left; clip-path: polygon(0 50%, 14px 0, 14px 4px, 100% 4px, 100% 5px, 14px 5px, 14px 100%); }
+  p::after { --end: right; clip-path: polygon(100% 50%, calc(100% - 14px) 0, calc(100% - 14px) 4px, 0 4px, 0 5px, calc(100% - 14px) 5px, calc(100% - 14px) 100%); }
 </style>
 </head>
 <body>
-<i></i><i></i><i></i><i></i><i></i>
 <main>
   <h1>rwthillion.de</h1>
   <p>coming soon</p>
