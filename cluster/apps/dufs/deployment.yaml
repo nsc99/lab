@@ -54,11 +54,14 @@ spec:
                 secretKeyRef:
                   name: dufs
                   key: pc_password
-            - name: ANX_PASSWORD
+            # Hashed (openssl passwd -6 of anx_password): with any hashed
+            # password dufs offers only Basic auth. Anx Reader fails on the
+            # second WWW-Authenticate header it sends for Digest otherwise.
+            - name: ANX_PASSWORD_HASH
               valueFrom:
                 secretKeyRef:
                   name: dufs
-                  key: anx_password
+                  key: anx_password_hash
             - name: DUFS_SERVE_PATH
               value: /data
             - name: DUFS_PORT
@@ -66,7 +69,7 @@ spec:
             # One rule per user, separated by "|". A new user needs a
             # <name>_password key in secret.yaml and an env var above.
             - name: DUFS_AUTH
-              value: reader:$(READER_PASSWORD)@/:rw|pc:$(PC_PASSWORD)@/:rw|anx:$(ANX_PASSWORD)@/anx:rw
+              value: reader:$(READER_PASSWORD)@/:rw|pc:$(PC_PASSWORD)@/:rw|anx:$(ANX_PASSWORD_HASH)@/anx:rw
             - name: DUFS_ALLOW_UPLOAD
               value: "true"
             - name: DUFS_ALLOW_DELETE
