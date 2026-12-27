@@ -1,0 +1,19 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+  - networkpolicy.yaml
+configMapGenerator:
+  # The name hash rolls the Deployment when the page changes.
+  - name: site
+    namespace: rwthillion
+    files:
+      - site/index.html
+      - site/favicon.svg
+    options:
+      annotations:
+        kustomize.toolkit.fluxcd.io/substitute: disabled

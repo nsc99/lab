@@ -33,6 +33,7 @@ in
         tcp-request content accept if { req_ssl_hello_type 1 }
 
         use_backend homelab if { req_ssl_sni -i -m end .${cluster.externalDomain} }
+        use_backend homelab if { req_ssl_sni -i ${toString cluster.extraPublicHosts} }
         default_backend drop
 
       backend homelab

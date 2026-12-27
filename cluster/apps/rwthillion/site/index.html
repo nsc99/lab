@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#00549f">
+<title>rwthillion.de · coming soon</title>
+<meta name="description" content="rwthillion.de is coming soon.">
+<link rel="canonical" href="https://rwthillion.de/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  /* Blueprint: drafting grid, title with a dimension line below it. */
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    --minor: rgb(142 186 229 / .13); --major: rgb(142 186 229 / .28);
+    min-height: 100vh; min-height: 100svh;
+    display: grid; place-items: center; padding: 1.5rem;
+    background:
+      linear-gradient(var(--major) 1px, transparent 1px) center / 100px 100px,
+      linear-gradient(90deg, var(--major) 1px, transparent 1px) center / 100px 100px,
+      linear-gradient(var(--minor) 1px, transparent 1px) center / 20px 20px,
+      linear-gradient(90deg, var(--minor) 1px, transparent 1px) center / 20px 20px,
+      #00549f;
+    color: #fff; text-align: center;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  h1 { font-size: clamp(2rem, 12vw, 7rem); letter-spacing: -.03em; line-height: 1.1; }
+  p {
+    display: flex; align-items: center; gap: .9em;
+    margin-top: .6rem; padding: 1rem 0;
+    border: solid #8ebae5; border-width: 0 1px;
+    color: #cfe3f6; font-size: clamp(1rem, 3.5vw, 1.5rem); white-space: nowrap;
+  }
+  p::before, p::after {
+    content: ""; flex: 1; height: 9px;
+    background:
+      linear-gradient(#8ebae5, #8ebae5) center / 100% 1px no-repeat,
+      linear-gradient(#8ebae5, #8ebae5) var(--end) / 14px 9px no-repeat;
+  }
+  p::before { --end: left; clip-path: polygon(0 50%, 14px 0, 14px 4px, 100% 4px, 100% 5px, 14px 5px, 14px 100%); }
+  p::after { --end: right; clip-path: polygon(100% 50%, calc(100% - 14px) 0, calc(100% - 14px) 4px, 0 4px, 0 5px, calc(100% - 14px) 5px, calc(100% - 14px) 100%); }
+</style>
+</head>
+<body>
+<main>
+  <h1>rwthillion.de</h1>
+  <p>coming soon</p>
+</main>
+</body>
+</html>
