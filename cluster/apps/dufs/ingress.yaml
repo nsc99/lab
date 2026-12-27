@@ -1,5 +1,5 @@
 ---
-# LAN/tailnet only. WebDAV URL: https://dufs.<domain>/
+# Public. WebDAV URL: https://dufs.<domain>/
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -7,6 +7,7 @@ metadata:
   namespace: dufs
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure,public
     gethomepage.dev/enabled: "true"
     gethomepage.dev/name: "dufs"
     gethomepage.dev/group: "Services"

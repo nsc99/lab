@@ -1,6 +1,7 @@
 ---
 # WebDAV file server for e-reader books and notes.
-# Read-write accounts "reader" and "pc"; LAN/tailnet only.
+# Read-write accounts "reader" and "pc" (everything) and "anx" (/anx only,
+# the folder Anx Reader syncs to). Reachable from the internet.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -29,7 +30,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: dufs
-          image: docker.io/sigoden/dufs:v0.48.0
+          image: docker.io/sigoden/dufs:v0.49.0
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -53,6 +54,11 @@ spec:
                 secretKeyRef:
                   name: dufs
                   key: pc_password
+            - name: ANX_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dufs
+                  key: anx_password
             - name: DUFS_SERVE_PATH
               value: /data
             - name: DUFS_PORT
@@ -60,7 +66,7 @@ spec:
             # One rule per user, separated by "|". A new user needs a
             # <name>_password key in secret.yaml and an env var above.
             - name: DUFS_AUTH
-              value: reader:$(READER_PASSWORD)@/:rw|pc:$(PC_PASSWORD)@/:rw
+              value: reader:$(READER_PASSWORD)@/:rw|pc:$(PC_PASSWORD)@/:rw|anx:$(ANX_PASSWORD)@/anx:rw
             - name: DUFS_ALLOW_UPLOAD
               value: "true"
             - name: DUFS_ALLOW_DELETE

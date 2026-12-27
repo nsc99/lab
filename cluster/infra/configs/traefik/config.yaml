@@ -21,6 +21,11 @@ spec:
         port: 9443
         exposedPort: 8443
         protocol: TCP
+        # The default 60s covers the whole request body and cuts off slow
+        # uploads (dufs). HAProxy on the VPS still drops idle clients after 30s.
+        transport:
+          respondingTimeouts:
+            readTimeout: 30m
         http:
           tls:
             enabled: true
